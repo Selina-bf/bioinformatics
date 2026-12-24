@@ -126,7 +126,7 @@ $("msg").textContent=msg;$("app").hidden=!me||!ready;$("gate").innerHTML="";
 if(!ready)return;
 if(!me){const f=(o,k,type,ph)=>`<p><input class="note" type="${type}" data-${o}="${k}" placeholder="${ph}" value="${esc((o==="r"?reg:cred)[k])}"></p>`;
 $("gate").innerHTML=`<section class="gate"><div class="tabs"><button data-role="st" aria-current="${role==="st"}">Talaba</button><button data-role="tc" aria-current="${role==="tc"}">Ustoz</button></div>`+(role==="st"
-?`<h2>Talaba kirishi</h2><p>Birinchi marta bo‘lsangiz “Ro‘yxatdan o‘tish”ni bosing.</p>`+f("r","nick","text","Nickname (lotin harflari, raqam)")+f("r","pass","password","Parol (kamida 6 belgi)")+`<button class="btn" id="signin">Kirish</button> <button class="btn" id="signup">Ro‘yxatdan o‘tish</button>`
+?`<h2>Talaba kirishi</h2><p>Har safar bitta Google hisobingiz bilan kiring.</p><button class="btn" id="google">Google bilan kirish</button>`
 :`<h2>Ustoz kirishi</h2>`+f("c","mail","email","Email")+f("c","pass","password","Parol")+`<button class="btn" id="in">Kirish</button>`)+`</section>`;return}
 for(const el of [$("q"),$("now"),$("total"),$("nav"),$("start").parentElement,$("end").parentElement])el.hidden=teacher;
 document.querySelector(".wrap").classList.toggle("solo",teacher);
@@ -148,7 +148,7 @@ const own=p.find(x=>x.uid===me);if(own)mine=own;rv=allRv[me]||{}}
 async function refresh(){if(!ready||!me||document.hidden||["INPUT","TEXTAREA"].includes(document.activeElement?.tagName))return;try{await queue;await load();draw()}catch(e){}}
 setInterval(refresh,30000);
 document.addEventListener("visibilitychange",refresh);
-document.addEventListener("keydown",e=>{if(e.key==="Enter"&&!me&&e.target.tagName==="INPUT")document.getElementById(role==="st"?"signin":"in").click()});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&!me&&e.target.tagName==="INPUT")document.getElementById(role==="st"?"google":"in").click()});
 document.addEventListener("click",async e=>{const t=e.target.closest("button");if(!t)return;const x=t.dataset;
 try{
 if(x.role){role=x.role;msg=""}
@@ -164,6 +164,7 @@ const r=t.id==="signin"?await sb.auth.signInWithPassword(cr):await sb.auth.signU
 if(r.error||!r.data.session){const m=r.error?.message||"";msg=/already registered/i.test(m)?"Bu nickname band. O‘zingizniki bo‘lsa, “Kirish”ni bosing.":/Invalid login/i.test(m)?"Nickname yoki parol noto‘g‘ri.":m?"Xatolik: "+m:"Ustoz Supabase’da “Confirm email”ni o‘chirishi kerak.";return draw()}
 if(t.id==="signup")ok(await sb.from("progress").upsert({uid:r.data.user.id,nick}));
 location.reload();return}
+else if(t.id==="google"){ok(await sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname}}));return}
 else if(t.id==="in"){const r=await sb.auth.signInWithPassword({email:cred.mail.trim(),password:cred.pass});if(r.error){msg="Email yoki parol noto‘g‘ri.";return draw()}location.reload();return}
 else if(t.id==="out"){await sb.auth.signOut();location.reload();return}
 else if(t.id==="now"){const i=W.findIndex((w,i)=>!full(i));cur=i<0?36:i;$("q").value=""}
@@ -182,7 +183,7 @@ let session=ok(await sb.auth.getSession()).session;
 if(session?.user.is_anonymous){await sb.auth.signOut();session=null}
 if(!session){ready=true;msg="";return draw()}
 me=session.user.id;teacher=ok(await sb.rpc("is_teacher"));
-await load();if(!teacher&&!mine.nick){mine.nick=session.user.email.split("@")[0].split("+").pop();save()}ready=true;panel=teacher;msg="";draw()}catch(e){fail(e)}})();
+await load();if(!teacher&&!mine.nick){mine.nick=(session.user.user_metadata?.full_name||session.user.email.split("@")[0]).slice(0,60);save()}ready=true;panel=teacher;msg="";draw()}catch(e){fail(e)}})();
 draw();
 </script>
 </body>
