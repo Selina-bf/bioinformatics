@@ -31,15 +31,16 @@ label.t input:disabled{cursor:not-allowed}label.t input:checked+span{color:var(-
 a{color:var(--cy);font-weight:600}.d{display:block;color:var(--mute);font-size:.85rem}
 @media(max-width:700px){.wrap{grid-template-columns:1fr}main{padding:12px}}
 .btn{background:var(--bg);border:1px solid var(--cy);border-radius:8px;padding:8px 14px}.btn.no{border-color:#ffb454}.good{color:var(--acc)}.bad{color:#ffb454}.note{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;max-width:100%}input[type=file]{max-width:100%}
+.gate{max-width:420px;margin:24px auto}.gate .note{width:100%}.wrap.solo{grid-template-columns:1fr}[hidden]{display:none!important}
 </style>
 </head>
 <body>
 <main>
-<h1>School21 · Bioinformatika roadmap</h1><div class="helix" aria-hidden="true"></div><div id="total"></div>
+<h1>School21 · Bioinformatika roadmap</h1><div class="helix" aria-hidden="true"></div><p id="msg" role="status"></p><div id="gate"></div><div id="app" hidden><div id="total"></div>
 <input id="q" type="search" placeholder="Mavzuni qidirish: SQL, BLAST, Pandas…" aria-label="Mavzuni qidirish">
-<div class="opts"><button id="now">Davom ettirish</button><button id="boss" class="btn">Ustoz kirishi</button><button id="out" class="btn" hidden>Chiqish</button><label>Boshlash sanasi <input type="date" id="start" value="2026-10-28"></label><span>Yakuniy muddat: <b id="end"></b></span><span>Hamma haftani ko‘rish mumkin, vazifalar esa birin-ketin belgilanadi.</span></div>
-<p id="msg" role="status"></p><div class="wrap"><nav id="nav"></nav><section id="view" aria-live="polite"></section></div>
-</main>
+<div class="opts"><button id="now">Davom ettirish</button><button id="out" class="btn">Chiqish</button><label>Boshlash sanasi <input type="date" id="start" value="2026-10-28"></label><span>Yakuniy muddat: <b id="end"></b></span><span>Hamma haftani ko‘rish mumkin, vazifalar esa birin-ketin belgilanadi.</span></div>
+<div class="wrap"><nav id="nav"></nav><section id="view" aria-live="polite"></section></div>
+</div></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 const P=[["Linux va Python",1,4],["Ma’lumot tahlili va ML",5,8],["Molekulyar biologiya",9,15],["Ketma-ketlik va filogeniya",16,22],["NGS va variantlar",23,26],["Pipeline qurish",27,29],["Genom tahlili va portfolio",30,37]];
@@ -86,7 +87,7 @@ const $=id=>document.getElementById(id),MONTHS=["yanvar","fevral","mart","aprel"
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const PR=[...new Set(W.map(w=>w[2]))];
 const sb=window.supabase?.createClient("https://xufcadjphxnqgqcdaoxz.supabase.co","sb_publishable_3uJfkDPQhcgf2SAemzvEMQ_DmkLfy8T");
-let reg={nick:""},me,teacher=false,panel=false,login=false,ready=false,cur=0,sel=null,msg="Yuklanmoqda…",cred={mail:"",pass:""};
+let role="st",reg={nick:"",pass:""},me,teacher=false,panel=false,login=false,ready=false,cur=0,sel=null,msg="Yuklanmoqda…",cred={mail:"",pass:""};
 let mine={done:{},resub:{},files:{},start:"2026-10-28"},rv={},all={},allRv={},notes={},queue=Promise.resolve();
 const rejected=(d,r,pr)=>r[pr]?.s==="no"&&d.resub?.[pr]!==r[pr].t;
 const full=i=>!rejected(mine,rv,W[i][2])&&[0,1,2,3].every(j=>mine.done[i+"-"+j]);
@@ -106,12 +107,12 @@ let h=`<h3>${pr}: loyiha hisoboti</h3>`;
 if(bad)h+=`<p class="bad">Ustoz rad etdi. ${esc(r.n)}</p><button class="btn" data-redo="${pr}">Qayta bajarishni boshlash</button>`;
 else if(r?.s==="ok")h+=`<p class="good">Ustoz qabul qildi. ${esc(r.n)}</p>`;
 h+=`<p>${link(mine.files[pr])}</p>`;
-if(ready&&mine.nick)h+=`<label>Nima o‘qiganingizni yuklang (PDF, TXT yoki MD): <input type="file" accept=".pdf,.txt,.md" data-up="${pr}"></label>`;
+if(ready&&me&&!teacher)h+=`<label>Nima o‘qiganingizni yuklang (PDF, TXT yoki MD): <input type="file" accept=".pdf,.txt,.md" data-up="${pr}"></label>`;
 return h}
 function teacherView(){
 const ids=Object.keys(all);
 if(!ids.length)return "<p>Hali hech bir talaba ro‘yxatdan o‘tmagan.</p>";
-let h=`<div class="tabs">${ids.map(id=>`<button data-s="${esc(id)}" aria-current="${id===sel}">${esc(all[id].nick)}: ${count(all[id],allRv[id]||{})}/148</button>`).join("")}</div>`;
+let h=`<div class="tabs">${ids.map(id=>`<button data-s="${esc(id)}" aria-current="${id===sel}">${esc(all[id].nick)}${ids.some(o=>o!==id&&all[o].nick===all[id].nick)?" #"+esc(id.slice(0,4)):""}: ${count(all[id],allRv[id]||{})}/148</button>`).join("")}</div>`;
 const d=all[sel],r=allRv[sel]||{};if(!d)return h+"<p>Talabani tanlang.</p>";
 h+=`<div class="count">Nickname: ${esc(d.nick)}<br>Boshlash sanasi: ${esc(d.start)}</div>`;
 for(const pr of PR){let n=0,m=0;W.forEach((w,i)=>{if(w[2]!==pr)return;m+=4;n+=[0,1,2,3].filter(j=>d.done?.[i+"-"+j]).length});
@@ -121,36 +122,51 @@ h+=`<h3>${pr}: ${n}/${m} vazifa, ${state}</h3><p>${link(d.files?.[pr])||"Fayl yu
 return h}
 function draw(){
 $("end").textContent=day(286);$("start").value=mine.start||"2026-10-28";
-$("msg").textContent=msg;$("boss").textContent=teacher?(panel?"Talaba ko‘rinishi":"Ustoz paneli"):"Ustoz kirishi";$("out").hidden=!teacher;
+$("msg").textContent=msg;$("app").hidden=!me||!ready;$("gate").innerHTML="";
+if(!ready)return;
+if(!me){const f=(o,k,type,ph)=>`<p><input class="note" type="${type}" data-${o}="${k}" placeholder="${ph}" value="${esc((o==="r"?reg:cred)[k])}"></p>`;
+$("gate").innerHTML=`<section class="gate"><div class="tabs"><button data-role="st" aria-current="${role==="st"}">Talaba</button><button data-role="tc" aria-current="${role==="tc"}">Ustoz</button></div>`+(role==="st"
+?`<h2>Talaba kirishi</h2><p>Birinchi marta bo‘lsangiz “Ro‘yxatdan o‘tish”ni bosing.</p>`+f("r","nick","text","Nickname (lotin harflari, raqam)")+f("r","pass","password","Parol (kamida 6 belgi)")+`<button class="btn" id="signin">Kirish</button> <button class="btn" id="signup">Ro‘yxatdan o‘tish</button>`
+:`<h2>Ustoz kirishi</h2>`+f("c","mail","email","Email")+f("c","pass","password","Parol")+`<button class="btn" id="in">Kirish</button>`)+`</section>`;return}
+for(const el of [$("q"),$("now"),$("total"),$("nav"),$("start").parentElement,$("end").parentElement])el.hidden=teacher;
+document.querySelector(".wrap").classList.toggle("solo",teacher);
 const tot=count(mine,rv);
-$("total").innerHTML=panel?"":`<progress max="148" value="${tot}" aria-label="Umumiy natija"></progress><div>${tot} / 148 vazifa bajarildi</div>`;
+$("total").innerHTML=`<progress max="148" value="${tot}" aria-label="Umumiy natija"></progress><div>${tot} / 148 vazifa bajarildi</div>`;
 const w=W[cur],ph=P.findIndex(p=>cur+1>=p[1]&&cur+1<=p[2]),[,a,b]=P[ph];
 $("nav").innerHTML=P.map((p,i)=>`<button data-w="${p[1]-1}" aria-current="${i===ph}"><small>${p[1]}–${p[2]}-haftalar</small>${p[0]}</button>`).join("");
-if(panel){$("view").innerHTML=teacherView();return}
-if(login){$("view").innerHTML=`<h2>Ustoz kirishi</h2><p><input class="note" type="email" data-c="mail" placeholder="Email" value="${esc(cred.mail)}"></p><p><input class="note" type="password" data-c="pass" placeholder="Parol" value="${esc(cred.pass)}"></p><button class="btn" id="in">Kirish</button>`;return}
-if(ready&&!teacher&&!mine.nick){$("view").innerHTML=`<h2>Nickname kiriting</h2><p>Parol kerak emas. Natijangiz shu brauzerga bog‘lanadi.</p><p><input class="note" data-r="nick" placeholder="Nickname" maxlength="60" value="${esc(reg.nick)}"></p><button class="btn" id="reg">Boshlash</button>`;return}
+if(teacher){$("view").innerHTML=teacherView();return}
 const q=$("q").value.trim().toLowerCase();
 if(q){const r=W.map((x,i)=>[x,i]).filter(([x])=>x.join(" ").toLowerCase().includes(q));
 $("view").innerHTML=r.length?r.map(([x,i])=>`<p><button class="btn" data-w="${i}">${i+1}-hafta: ${x[0]}</button></p>`).join(""):"<p>Bunday mavzu topilmadi. Boshqa so‘z yozib ko‘ring.</p>";return}
 let tabs="";for(let i=a-1;i<b;i++)tabs+=`<button data-w="${i}" aria-current="${i===cur}">${i+1}-hafta ${full(i)?"✓":open(i)?"":"🔒"}</button>`;
-$("view").innerHTML=`<div class="tabs">${tabs}</div><div class="count">${open(cur)?[0,1,2,3].filter(j=>mine.done[cur+"-"+j]).length+" / 4 asosiy vazifa belgilangan":"🔒 Belgilash uchun oldingi haftalarni tugating"}</div><div>${day(cur*7)} – ${day(cur*7+6)}</div><h2>${w[0]}</h2><p>School21 loyihasi: ${w[2]}. O‘rganish uchun: <a href="${L[w[1]][1]}" target="_blank" rel="noopener">${L[w[1]][0]}</a></p>`+w.slice(3,7).map((t,j)=>`<h3>${j+1}-kun</h3>`+task(cur,j,t,day(cur*7+j))).join("")+`<h3>5-kun: qo‘shimcha (ixtiyoriy)</h3>`+task(cur,4,w[7],day(cur*7+4))+project(w[2])}
+$("view").innerHTML=`<div class="tabs">${tabs}</div><div class="count">${open(cur)?[0,1,2,3].filter(j=>mine.done[cur+"-"+j]).length+" / 4 asosiy vazifa belgilangan":"🔒 Belgilash uchun oldingi haftalarni tugating"}</div><div>${day(cur*7)} – ${day(cur*7+6)}</div><h2>${w[0]}</h2><p>School21 loyihasi: ${w[2]}. O‘rganish uchun: <a href="${L[w[1]][1]}" target="_blank" rel="noopener">${L[w[1]][0]}</a></p>`+project(w[2])+w.slice(3,7).map((t,j)=>`<h3>${j+1}-kun</h3>`+task(cur,j,t,day(cur*7+j))).join("")+`<h3>5-kun: qo‘shimcha (ixtiyoriy)</h3>`+task(cur,4,w[7],day(cur*7+4))}
 async function load(){
 const q=teacher?[sb.from("progress").select("*"),sb.from("reviews").select("*")]:[sb.from("progress").select("*").eq("uid",me),sb.from("reviews").select("*").eq("uid",me)];
 const [p,r]=(await Promise.all(q)).map(ok);
 all={};allRv={};p.forEach(x=>{if(x.nick)all[x.uid]=x});r.forEach(x=>(allRv[x.uid]??={})[x.project]={s:x.status,n:x.note,t:x.t});
 const own=p.find(x=>x.uid===me);if(own)mine=own;rv=allRv[me]||{}}
+async function refresh(){if(!ready||!me||document.hidden||["INPUT","TEXTAREA"].includes(document.activeElement?.tagName))return;try{await queue;await load();draw()}catch(e){}}
+setInterval(refresh,30000);
+document.addEventListener("visibilitychange",refresh);
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&!me&&e.target.tagName==="INPUT")document.getElementById(role==="st"?"signin":"in").click()});
 document.addEventListener("click",async e=>{const t=e.target.closest("button");if(!t)return;const x=t.dataset;
 try{
-if(x.w){cur=+x.w;$("q").value="";login=false}
+if(x.role){role=x.role;msg=""}
+else if(x.w){cur=+x.w;$("q").value=""}
 else if(x.s)sel=x.s;
 else if(x.f){const w=window.open("","_blank");const url=ok(await sb.storage.from("reports").createSignedUrl(x.f,300)).signedUrl;if(w)w.location=url;else location.href=url;return}
 else if(x.redo){mine.resub[x.redo]=rv[x.redo].t;W.forEach((w,i)=>{if(w[2]===x.redo)for(let j=0;j<5;j++)delete mine.done[i+"-"+j]});save()}
 else if(x.v){const row={uid:sel,project:x.p,status:x.v,note:notes[sel+x.p]??allRv[sel]?.[x.p]?.n??"",t:Date.now()};ok(await sb.from("reviews").upsert(row));(allRv[sel]??={})[x.p]={s:row.status,n:row.note,t:row.t};msg="Qaror saqlandi."}
-else if(t.id==="reg"){if(!reg.nick.trim()){msg="Nickname kiriting.";return draw()}mine.nick=reg.nick.trim();msg="";save()}
-else if(t.id==="boss"){if(teacher){panel=!panel;if(panel)await load()}else login=!login}
+else if(t.id==="signin"||t.id==="signup"){const nick=reg.nick.trim().toLowerCase(),password=reg.pass;
+if(!/^[a-z0-9_.-]{3,30}$/.test(nick)||password.length<6){msg="Nickname: 3–30 ta lotin harfi yoki raqam. Parol: kamida 6 belgi.";return draw()}
+const cr={email:nick+"@talaba.school21.uz",password};
+const r=t.id==="signin"?await sb.auth.signInWithPassword(cr):await sb.auth.signUp(cr);
+if(r.error||!r.data.session){const m=r.error?.message||"";msg=/already registered/i.test(m)?"Bu nickname band. O‘zingizniki bo‘lsa, “Kirish”ni bosing.":/Invalid login/i.test(m)?"Nickname yoki parol noto‘g‘ri.":m?"Xatolik: "+m:"Ustoz Supabase’da “Confirm email”ni o‘chirishi kerak.";return draw()}
+if(t.id==="signup")ok(await sb.from("progress").upsert({uid:r.data.user.id,nick}));
+location.reload();return}
 else if(t.id==="in"){const r=await sb.auth.signInWithPassword({email:cred.mail.trim(),password:cred.pass});if(r.error){msg="Email yoki parol noto‘g‘ri.";return draw()}location.reload();return}
 else if(t.id==="out"){await sb.auth.signOut();location.reload();return}
-else if(t.id==="now"){const i=W.findIndex((w,i)=>!full(i));cur=i<0?36:i;panel=login=false;$("q").value=""}
+else if(t.id==="now"){const i=W.findIndex((w,i)=>!full(i));cur=i<0?36:i;$("q").value=""}
 draw()}catch(err){fail(err)}});
 document.addEventListener("input",e=>{const d=e.target.dataset;if(d.r)reg[d.r]=e.target.value;else if(d.c)cred[d.c]=e.target.value;else if(d.n)notes[sel+d.n]=e.target.value;else if(e.target.id==="q")draw()});
 document.addEventListener("change",async e=>{const t=e.target;if(!ready)return;
@@ -163,9 +179,10 @@ if(mine.nick)save();draw()});
 (async()=>{try{
 if(!sb)throw new Error("internet aloqasini tekshiring");
 let session=ok(await sb.auth.getSession()).session;
-if(!session)session=ok(await sb.auth.signInAnonymously()).session;
+if(session?.user.is_anonymous){await sb.auth.signOut();session=null}
+if(!session){ready=true;msg="";return draw()}
 me=session.user.id;teacher=ok(await sb.rpc("is_teacher"));
-await load();ready=true;panel=teacher;msg="";draw()}catch(e){fail(e)}})();
+await load();if(!teacher&&!mine.nick){mine.nick=session.user.email.split("@")[0];save()}ready=true;panel=teacher;msg="";draw()}catch(e){fail(e)}})();
 draw();
 </script>
 </body>
