@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>School21 Bioinformatika Roadmap</title>
+<meta name="claude:search" content="School21 talabalari uchun 37 haftalik bioinformatika o‘quv rejasi. Haftani tanlab, kunlik vazifalarni belgilab borasiz. Yashil rangli, chapda bosqichlar ro‘yxati bor o‘quv treker.">
 <style>
 :root{box-sizing:border-box;color-scheme:dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#171e2a;--card:#232c3c;--ink:#eef4fb;--mute:#a5b2c6;--acc:#3ee6a0;--cy:#4cc9f0;--hi:#1f4d48;--line:#354157}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,"Segoe UI",sans-serif}
@@ -13,7 +14,7 @@ h1{font-size:1.6rem;margin:0}h2{font-size:1.4rem;margin:8px 0;color:var(--acc)}h
 input,button{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
 #q,#start{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
 #q{width:100%;margin:12px 0}
-.opts{display:flex;gap:14px;flex-wrap:wrap;align-items:center;color:var(--mute);margin-bottom:16px}
+.opts{display:flex;gap:16px;flex-wrap:wrap;align-items:center;color:var(--mute);margin-bottom:16px}
 #now{background:var(--acc);color:#0d2a1e;border:0;border-radius:8px;padding:10px 16px;font-weight:700}
 progress{width:100%;height:10px;accent-color:var(--acc)}
 .wrap{display:grid;grid-template-columns:260px minmax(0,1fr);gap:20px;align-items:start}
@@ -29,55 +30,22 @@ label.t{display:flex;gap:14px;padding:10px 0;cursor:pointer}label.t input{width:
 label.t input:disabled{cursor:not-allowed}label.t input:checked+span{color:var(--mute)}
 a{color:var(--cy);font-weight:600}.d{display:block;color:var(--mute);font-size:.85rem}
 @media(max-width:700px){.wrap{grid-template-columns:1fr}main{padding:12px}}
-.btn{background:var(--bg);border:1px solid var(--cy);border-radius:8px;padding:8px 14px;font-size:.9rem}
-.good{color:var(--acc);font-size:.9rem}
+.btn{background:var(--bg);border:1px solid var(--cy);border-radius:8px;padding:8px 14px}.btn.no{border-color:#ffb454}.good{color:var(--acc)}.bad{color:#ffb454}.note{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;max-width:100%}input[type=file]{max-width:100%}
 </style>
 </head>
 <body>
 <main>
-<h1>School21 · Bioinformatika roadmap</h1>
-<div class="helix" aria-hidden="true"></div>
-<div id="total"></div>
+<h1>School21 · Bioinformatika roadmap</h1><div class="helix" aria-hidden="true"></div><div id="total"></div>
 <input id="q" type="search" placeholder="Mavzuni qidirish: SQL, BLAST, Pandas…" aria-label="Mavzuni qidirish">
-<div class="opts">
-  <button id="now">Davom ettirish</button>
-  <label>Boshlash sanasi <input type="date" id="start" value="2026-10-28"></label>
-  <span>Yakuniy muddat: <b id="end"></b></span>
-  <button id="exp" class="btn" title="Natijani fayl qilib saqlash">Zaxira olish</button>
-  <label class="btn" style="cursor:pointer" title="Saqlangan fayldan tiklash">Tiklash<input type="file" id="imp" accept=".json" hidden></label>
-</div>
-<p id="msg" class="good" role="status"></p>
-<div class="wrap"><nav id="nav"></nav><section id="view" aria-live="polite"></section></div>
+<div class="opts"><button id="now">Davom ettirish</button><button id="boss" class="btn">Ustoz kirishi</button><button id="out" class="btn" hidden>Chiqish</button><label>Boshlash sanasi <input type="date" id="start" value="2026-10-28"></label><span>Yakuniy muddat: <b id="end"></b></span><span>Hamma haftani ko‘rish mumkin, vazifalar esa birin-ketin belgilanadi.</span></div>
+<p id="msg" role="status"></p><div class="wrap"><nav id="nav"></nav><section id="view" aria-live="polite"></section></div>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
-const STORAGE_KEY = "school21_bioinf_roadmap_v1";
-const P = [
-  ["Linux va Python", 1, 4],
-  ["Ma’lumot tahlili va ML", 5, 8],
-  ["Molekulyar biologiya", 9, 15],
-  ["Ketma-ketlik va filogeniya", 16, 22],
-  ["NGS va variantlar", 23, 26],
-  ["Pipeline qurish", 27, 29],
-  ["Genom tahlili va portfolio", 30, 37]
-];
-const L = {
-  bash: ["W3Schools Bash", "https://www.w3schools.com/bash/"],
-  py: ["W3Schools Python", "https://www.w3schools.com/python/"],
-  pd: ["W3Schools Pandas", "https://www.w3schools.com/python/pandas/"],
-  sql: ["W3Schools SQL", "https://www.w3schools.com/sql/"],
-  kg: ["Kaggle Learn", "https://www.kaggle.com/learn"],
-  ro: ["Rosalind", "https://rosalind.info"],
-  bl: ["NCBI BLAST", "https://blast.ncbi.nlm.nih.gov"],
-  en: ["Ensembl", "https://www.ensembl.org"],
-  card: ["CARD", "https://card.mcmaster.ca"],
-  ebi: ["EMBL-EBI", "https://www.ebi.ac.uk/jdispatcher/"],
-  up: ["UniProt", "https://www.uniprot.org"],
-  gx: ["Galaxy Training", "https://training.galaxyproject.org"],
-  sm: ["Snakemake", "https://snakemake.readthedocs.io"],
-  cv: ["ClinVar", "https://www.ncbi.nlm.nih.gov/clinvar/"],
-  git: ["W3Schools Git", "https://www.w3schools.com/git/"]
-};
-const W = `Terminal asoslari|bash|DSB1|Terminal va Git: pwd, ls, cd, mkdir, cp, mv, rm; git clone, add, commit, push. Har bir loyiha shu buyruqlar bilan topshiriladi.|Qidirish va saralash: grep bilan qator topish, sort va uniq -c bilan takrorlarni sanash.|Pipe va sed: buyruqlarni | bilan ulash, > bilan faylga yozish, sed bilan matn almashtirish.|curl va jq: API’dan JSON yuklab olish, kerakli maydonlarni jq bilan ajratib CSV qilish.|Eng ko‘p uchragan 10 so‘zni topib, commit va push qiling
+const P=[["Linux va Python",1,4],["Ma’lumot tahlili va ML",5,8],["Molekulyar biologiya",9,15],["Ketma-ketlik va filogeniya",16,22],["NGS va variantlar",23,26],["Pipeline qurish",27,29],["Genom tahlili va portfolio",30,37]];
+const L={bash:["W3Schools Bash","https://www.w3schools.com/bash/"],py:["W3Schools Python","https://www.w3schools.com/python/"],pd:["W3Schools Pandas","https://www.w3schools.com/python/pandas/"],sql:["W3Schools SQL","https://www.w3schools.com/sql/"],kg:["Kaggle Learn","https://www.kaggle.com/learn"],ro:["Rosalind","https://rosalind.info"],bl:["NCBI BLAST","https://blast.ncbi.nlm.nih.gov"],en:["Ensembl","https://www.ensembl.org"],card:["CARD","https://card.mcmaster.ca"],ebi:["EMBL-EBI","https://www.ebi.ac.uk/jdispatcher/"],up:["UniProt","https://www.uniprot.org"],gx:["Galaxy Training","https://training.galaxyproject.org"],sm:["Snakemake","https://snakemake.readthedocs.io"],cv:["ClinVar","https://www.ncbi.nlm.nih.gov/clinvar/"],git:["W3Schools Git","https://www.w3schools.com/git/"]};
+// sarlavha|sayt|loyiha|4 ta vazifa|qo‘shimcha
+const W=`Terminal asoslari|bash|DSB1|Terminal va Git: pwd, ls, cd, mkdir, cp, mv, rm; git clone, add, commit, push. Har bir loyiha shu buyruqlar bilan topshiriladi.|Qidirish va saralash: grep bilan qator topish, sort va uniq -c bilan takrorlarni sanash.|Pipe va sed: buyruqlarni | bilan ulash, > bilan faylga yozish, sed bilan matn almashtirish.|curl va jq: API’dan JSON yuklab olish, kerakli maydonlarni jq bilan ajratib CSV qilish.|Eng ko‘p uchragan 10 so‘zni topib, commit va push qiling
 Python asoslari|py|DSB2|O‘zgaruvchi va shartlar: int, float, str, bool tiplari; if, elif, else va solishtirish amallari.|Sikllar: for, while, range, break, continue; satr va ro‘yxat bo‘ylab yurish.|list va dict: element qo‘shish, o‘chirish, saralash; kalit bo‘yicha qiymat olish va sanash.|Funksiya va fayllar: def, argument, return; with open bilan o‘qish va yozish, try va except.|DNK qatoridagi A, T, G, C ni sanang
 OOP|py|DSB3–DSB4|Klass va obyekt: class, __init__, self, atributlar; bitta klassdan bir nechta obyekt yaratish.|Metod va meros: klass ichidagi funksiyalar, super(), metodni qayta yozish, __str__.|pip va venv: virtual muhit yaratish, faollashtirish, kutubxona o‘rnatish va o‘chirish.|requirements.txt: pip freeze bilan ro‘yxat olish va yangi muhitda pip install -r qilish.|Klasslar bilan “Kutubxona” dasturi
 Samarali kod va jamoa|git|DSB5–DSB6|Comprehension va generator: list va dict comprehension, yield; xotirani tejash farqi.|Kod vaqtini o‘lchash: timeit va cProfile bilan ikki yechimni solishtirib, sekin joyni topish.|Git branch va merge: jamoada branch ochish, pull request va konfliktni hal qilish.|Jamoa ishi: vazifalarni bo‘lish, modullarga ajratish, bir-birining kodini tekshirish.|README yozing
@@ -113,111 +81,91 @@ Genotiplash|cv|BInf16|CFTR geni: xlorid kanali vazifasi va mukovissidoz bilan bo
 Variant talqini|cv|BInf16|VCF tahlili: CFTR sohasidagi variantlarni ajratib olish.|ClinVar bilan solishtirish: pozitsiya va allel bo‘yicha moslashtirish.|Klinik ahamiyat: VUS ni kasallik sababi deb xulosa qilmaslik qoidalari.|Natijani tekshirish: o‘qishlar chuqurligi va genotip sifatini IGV’da ko‘rish.|Variantlarni jadvalga yig‘ing
 Genotiplash hisoboti|cv|BInf16|Hisobot tuzilishi: namuna, usul, topilgan variantlar va xulosa.|Cheklovlar: aniqlanmay qolishi mumkin bo‘lgan o‘zgarishlarni ko‘rsatish.|Ma’lumot maxfiyligi: genetik ma’lumotni himoya qilish va rozilik qoidalari.|Kodni yakunlash: pipeline, README va namunaviy natijani GitHub’ga joylash.|Natijani oddiy tilda yozing
 Portfolio|git|Zaxira|Loyiha tanlash: turli ko‘nikmani ko‘rsatadigan eng yaxshi 3 loyihani ajratish.|README yozish: savol, ma’lumot manbasi, usul, natija, ishga tushirish.|GitHub tartibi: ortiqcha va maxfiy fayllarni olib tashlash, papkalarni tartiblash.|Qolgan ishlar: yopilmagan mavzu va loyihalar ro‘yxatini tuzib bajarish.|Grafik va misollar qo‘shing
-Yakuniy taqdimot|git|Zaxira|Taqdimot: muammo, yechim, natija va cheklovlarni 5–7 slaydda bayon qilish.|Savol-javob: kodning har bir qadami va biologik ma’nosini tushuntirishni mashq qilish.|Guruhga taqdim qilish: loyihani ko‘rsatib, fikr-mulohazalarni yozib olish.|Keyingi yo‘nalish: RNA-seq, strukturaviy bioinformatika yoki ML dan birini tanlash.|Haftalik hisobotlarni ko‘zdan kechiring`.split("
-").map(s => s.split("|"));
-
-const $ = id => document.getElementById(id);
-const MONTHS = ["yanvar","fevral","mart","aprel","may","iyun","iyul","avgust","sentabr","oktabr","noyabr","dekabr"];
-let cur = 0, msg = "";
-let mine = {done: {}, start: "2026-10-28"};
-try {
-  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-  if (saved) mine = {done: {}, start: "2026-10-28", ...saved};
-} catch (e) {}
-
-const full = i => [0, 1, 2, 3].every(j => mine.done[i + "-" + j]);
-const open = i => { for (let k = 0; k < i; k++) if (!full(k)) return false; return true; };
-const can = (i, j) => { if (!open(i)) return false; for (let k = 0; k < j; k++) if (!mine.done[i + "-" + k]) return false; return true; };
-const count = d => W.reduce((t, _, i) => t + [0, 1, 2, 3].filter(j => d.done && d.done[i + "-" + j]).length, 0);
-const day = n => {
-  const d = new Date((mine.start || "2026-10-28") + "T12:00");
-  d.setDate(d.getDate() + n);
-  return d.getDate() + "-" + MONTHS[d.getMonth()];
-};
-const save = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(mine)); } catch (e) {} };
-const fmt = t => t.replace(/^([^:]+): /, "<b>$1</b><br>");
-const task = (i, j, text, when) => `<label class="t"><input type="checkbox" data-k="${i}-${j}" ${mine.done[i + "-" + j] ? "checked" : ""} ${can(i, j) ? "" : "disabled"}><span>${fmt(text)}<span class="d">${when}</span></span></label>`;
-
-function draw() {
-  $("end").textContent = day(286);
-  $("start").value = mine.start || "2026-10-28";
-  $("msg").textContent = msg;
-  const tot = count(mine);
-  $("total").innerHTML = `<progress max="148" value="${tot}" aria-label="Umumiy natija"></progress><div>${tot} / 148 vazifa bajarildi</div>`;
-  const w = W[cur];
-  const ph = P.findIndex(p => cur + 1 >= p[1] && cur + 1 <= p[2]);
-  const a = P[ph][1], b = P[ph][2];
-  $("nav").innerHTML = P.map((p, i) => `<button data-w="${p[1] - 1}" aria-current="${i === ph}"><small>${p[1]}–${p[2]}-haftalar</small>${p[0]}</button>`).join("");
-  const q = $("q").value.trim().toLowerCase();
-  if (q) {
-    const r = W.map((x, i) => [x, i]).filter(([x]) => x.join(" ").toLowerCase().includes(q));
-    $("view").innerHTML = r.length ? r.map(([x, i]) => `<p><button class="btn" data-w="${i}">${i + 1}-hafta: ${x[0]}</button></p>`).join("") : "Bunday mavzu topilmadi. Boshqa so‘z yozib ko‘ring.";
-    return;
-  }
-  let tabs = "";
-  for (let i = a - 1; i < b; i++) {
-    tabs += `<button data-w="${i}" aria-current="${i === cur}">${i + 1}-hafta ${full(i) ? "✓" : open(i) ? "" : "🔒"}</button>`;
-  }
-  const doneCount = [0, 1, 2, 3].filter(j => mine.done[cur + "-" + j]).length;
-  const siteInfo = L[w[1]];
-  $("view").innerHTML = `<div class="tabs">${tabs}</div><div class="count">${open(cur) ? doneCount + " / 4 asosiy vazifa belgilangan" : "🔒 Belgilash uchun oldingi haftalarni tugating"}</div><div>${day(cur * 7)} – ${day(cur * 7 + 6)}</div><h2>${w[0]}</h2><p>School21 loyihasi: ${w[2]}. O‘rganish uchun: <a href="${siteInfo[1]}" target="_blank" rel="noopener">${siteInfo[0]}</a></p>` + w.slice(3, 7).map((t, j) => `<h3>${j + 1}-kun</h3>` + task(cur, j, t, day(cur * 7 + j))).join("") + `<h3>5-kun: qo‘shimcha (ixtiyoriy)</h3>` + task(cur, 4, w[7], day(cur * 7 + 4));
-}
-
-document.addEventListener("click", e => {
-  const t = e.target.closest("button");
-  if (!t) return;
-  const x = t.dataset;
-  if (x.w) { cur = +x.w; $("q").value = ""; }
-  else if (t.id === "now") { const i = W.findIndex((_, idx) => !full(idx)); cur = i < 0 ? 36 : i; $("q").value = ""; }
-  else if (t.id === "exp") {
-    const b = new Blob([JSON.stringify(mine, null, 2)], {type: "application/json"});
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(b);
-    a.download = "school21-roadmap-progress.json";
-    a.click();
-    msg = "Natija faylga yuklab olindi.";
-  }
-  draw();
-});
-
-document.addEventListener("input", e => { if (e.target.id === "q") draw(); });
-document.addEventListener("change", e => {
-  const t = e.target;
-  if (t.dataset.k) {
-    mine.done[t.dataset.k] = t.checked;
-    if (!t.checked) {
-      for (let idx = 0; idx < W.length; idx++) {
-        for (let j = 0; j < 4; j++) {
-          if (!can(idx, j)) delete mine.done[idx + "-" + j];
-        }
-      }
-    }
-  } else if (t.id === "start") {
-    mine.start = t.value;
-  } else if (t.id === "imp") {
-    const f = t.files && t.files[0];
-    if (!f) return;
-    const r = new FileReader();
-    r.onload = () => {
-      try {
-        const d = JSON.parse(r.result);
-        if (d && d.done) {
-          mine = {done: d.done, start: d.start || "2026-10-28"};
-          save();
-          msg = "Natija muvaffaqiyatli tiklandi.";
-          draw();
-        }
-      } catch (err) {
-        msg = "Fayl noto‘g‘ri formatda.";
-      }
-    };
-    r.readAsText(f);
-    return;
-  } else return;
-  save();
-  draw();
-});
-
+Yakuniy taqdimot|git|Zaxira|Taqdimot: muammo, yechim, natija va cheklovlarni 5–7 slaydda bayon qilish.|Savol-javob: kodning har bir qadami va biologik ma’nosini tushuntirishni mashq qilish.|Guruhga taqdim qilish: loyihani ko‘rsatib, fikr-mulohazalarni yozib olish.|Keyingi yo‘nalish: RNA-seq, strukturaviy bioinformatika yoki ML dan birini tanlash.|Haftalik hisobotlarni ko‘zdan kechiring`.split("\n").map(s=>s.split("|"));
+const $=id=>document.getElementById(id),MONTHS=["yanvar","fevral","mart","aprel","may","iyun","iyul","avgust","sentabr","oktabr","noyabr","dekabr"];
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const PR=[...new Set(W.map(w=>w[2]))];
+const sb=window.supabase?.createClient("https://xufcadjphxnqgqcdaoxz.supabase.co","sb_publishable_3uJfkDPQhcgf2SAemzvEMQ_DmkLfy8T");
+let reg={nick:""},me,teacher=false,panel=false,login=false,ready=false,cur=0,sel=null,msg="Yuklanmoqda…",cred={mail:"",pass:""};
+let mine={done:{},resub:{},files:{},start:"2026-10-28"},rv={},all={},allRv={},notes={},queue=Promise.resolve();
+const rejected=(d,r,pr)=>r[pr]?.s==="no"&&d.resub?.[pr]!==r[pr].t;
+const full=i=>!rejected(mine,rv,W[i][2])&&[0,1,2,3].every(j=>mine.done[i+"-"+j]);
+const open=i=>[...Array(i).keys()].every(full);
+const can=(i,j)=>ready&&(teacher||!!mine.nick)&&!rejected(mine,rv,W[i][2])&&open(i)&&[...Array(j).keys()].every(k=>mine.done[i+"-"+k]);
+const count=(d,r)=>W.reduce((t,w,i)=>t+(rejected(d,r,w[2])?0:[0,1,2,3].filter(j=>d.done?.[i+"-"+j]).length),0);
+const day=n=>{const d=new Date((mine.start||"2026-10-28")+"T12:00");d.setDate(d.getDate()+n);return d.getDate()+"-"+MONTHS[d.getMonth()]};
+const fail=e=>{msg="Xatolik: "+(e?.message||"noma’lum")+". Sahifani qayta oching.";draw()};
+const ok=r=>{if(r.error)throw r.error;return r.data};
+const save=()=>{const row={uid:me,nick:mine.nick,done:{...mine.done},resub:{...mine.resub},files:{...mine.files},start:mine.start||"2026-10-28"};queue=queue.then(async()=>ok(await sb.from("progress").upsert(row))).catch(fail)};
+const fmt=t=>t.replace(/^([^:]+): /,"<b>$1</b><br>");
+const task=(i,j,text,when)=>`<label class="t"><input type="checkbox" data-k="${i}-${j}" ${mine.done[i+"-"+j]&&!rejected(mine,rv,W[i][2])?"checked":""} ${can(i,j)?"":"disabled"}><span>${fmt(text)}<span class="d">${when}</span></span></label>`;
+const link=f=>f?.path?`<button class="btn" data-f="${esc(f.path)}">📄 ${esc(f.name)}</button>`:"";
+function project(pr){
+const r=rv[pr],bad=rejected(mine,rv,pr);
+let h=`<h3>${pr}: loyiha hisoboti</h3>`;
+if(bad)h+=`<p class="bad">Ustoz rad etdi. ${esc(r.n)}</p><button class="btn" data-redo="${pr}">Qayta bajarishni boshlash</button>`;
+else if(r?.s==="ok")h+=`<p class="good">Ustoz qabul qildi. ${esc(r.n)}</p>`;
+h+=`<p>${link(mine.files[pr])}</p>`;
+if(ready&&mine.nick)h+=`<label>Nima o‘qiganingizni yuklang (PDF, TXT yoki MD): <input type="file" accept=".pdf,.txt,.md" data-up="${pr}"></label>`;
+return h}
+function teacherView(){
+const ids=Object.keys(all);
+if(!ids.length)return "<p>Hali hech bir talaba ro‘yxatdan o‘tmagan.</p>";
+let h=`<div class="tabs">${ids.map(id=>`<button data-s="${esc(id)}" aria-current="${id===sel}">${esc(all[id].nick)}: ${count(all[id],allRv[id]||{})}/148</button>`).join("")}</div>`;
+const d=all[sel],r=allRv[sel]||{};if(!d)return h+"<p>Talabani tanlang.</p>";
+h+=`<div class="count">Nickname: ${esc(d.nick)}<br>Boshlash sanasi: ${esc(d.start)}</div>`;
+for(const pr of PR){let n=0,m=0;W.forEach((w,i)=>{if(w[2]!==pr)return;m+=4;n+=[0,1,2,3].filter(j=>d.done?.[i+"-"+j]).length});
+if(!n&&!d.files?.[pr]&&!r[pr])continue;
+const state=rejected(d,r,pr)?"Rad etilgan":r[pr]?.s==="ok"?"Qabul qilingan":"Tekshirilmagan";
+h+=`<h3>${pr}: ${n}/${m} vazifa, ${state}</h3><p>${link(d.files?.[pr])||"Fayl yuklanmagan"}</p><input class="note" data-n="${pr}" placeholder="Izoh" value="${esc(notes[sel+pr]??r[pr]?.n??"")}"> <button class="btn" data-v="ok" data-p="${pr}">Qabul qilish</button> <button class="btn no" data-v="no" data-p="${pr}">Rad etish</button>`}
+return h}
+function draw(){
+$("end").textContent=day(286);$("start").value=mine.start||"2026-10-28";
+$("msg").textContent=msg;$("boss").textContent=teacher?(panel?"Talaba ko‘rinishi":"Ustoz paneli"):"Ustoz kirishi";$("out").hidden=!teacher;
+const tot=count(mine,rv);
+$("total").innerHTML=panel?"":`<progress max="148" value="${tot}" aria-label="Umumiy natija"></progress><div>${tot} / 148 vazifa bajarildi</div>`;
+const w=W[cur],ph=P.findIndex(p=>cur+1>=p[1]&&cur+1<=p[2]),[,a,b]=P[ph];
+$("nav").innerHTML=P.map((p,i)=>`<button data-w="${p[1]-1}" aria-current="${i===ph}"><small>${p[1]}–${p[2]}-haftalar</small>${p[0]}</button>`).join("");
+if(panel){$("view").innerHTML=teacherView();return}
+if(login){$("view").innerHTML=`<h2>Ustoz kirishi</h2><p><input class="note" type="email" data-c="mail" placeholder="Email" value="${esc(cred.mail)}"></p><p><input class="note" type="password" data-c="pass" placeholder="Parol" value="${esc(cred.pass)}"></p><button class="btn" id="in">Kirish</button>`;return}
+if(ready&&!teacher&&!mine.nick){$("view").innerHTML=`<h2>Nickname kiriting</h2><p>Parol kerak emas. Natijangiz shu brauzerga bog‘lanadi.</p><p><input class="note" data-r="nick" placeholder="Nickname" maxlength="60" value="${esc(reg.nick)}"></p><button class="btn" id="reg">Boshlash</button>`;return}
+const q=$("q").value.trim().toLowerCase();
+if(q){const r=W.map((x,i)=>[x,i]).filter(([x])=>x.join(" ").toLowerCase().includes(q));
+$("view").innerHTML=r.length?r.map(([x,i])=>`<p><button class="btn" data-w="${i}">${i+1}-hafta: ${x[0]}</button></p>`).join(""):"<p>Bunday mavzu topilmadi. Boshqa so‘z yozib ko‘ring.</p>";return}
+let tabs="";for(let i=a-1;i<b;i++)tabs+=`<button data-w="${i}" aria-current="${i===cur}">${i+1}-hafta ${full(i)?"✓":open(i)?"":"🔒"}</button>`;
+$("view").innerHTML=`<div class="tabs">${tabs}</div><div class="count">${open(cur)?[0,1,2,3].filter(j=>mine.done[cur+"-"+j]).length+" / 4 asosiy vazifa belgilangan":"🔒 Belgilash uchun oldingi haftalarni tugating"}</div><div>${day(cur*7)} – ${day(cur*7+6)}</div><h2>${w[0]}</h2><p>School21 loyihasi: ${w[2]}. O‘rganish uchun: <a href="${L[w[1]][1]}" target="_blank" rel="noopener">${L[w[1]][0]}</a></p>`+w.slice(3,7).map((t,j)=>`<h3>${j+1}-kun</h3>`+task(cur,j,t,day(cur*7+j))).join("")+`<h3>5-kun: qo‘shimcha (ixtiyoriy)</h3>`+task(cur,4,w[7],day(cur*7+4))+project(w[2])}
+async function load(){
+const q=teacher?[sb.from("progress").select("*"),sb.from("reviews").select("*")]:[sb.from("progress").select("*").eq("uid",me),sb.from("reviews").select("*").eq("uid",me)];
+const [p,r]=(await Promise.all(q)).map(ok);
+all={};allRv={};p.forEach(x=>{if(x.nick)all[x.uid]=x});r.forEach(x=>(allRv[x.uid]??={})[x.project]={s:x.status,n:x.note,t:x.t});
+const own=p.find(x=>x.uid===me);if(own)mine=own;rv=allRv[me]||{}}
+document.addEventListener("click",async e=>{const t=e.target.closest("button");if(!t)return;const x=t.dataset;
+try{
+if(x.w){cur=+x.w;$("q").value="";login=false}
+else if(x.s)sel=x.s;
+else if(x.f){const w=window.open("","_blank");const url=ok(await sb.storage.from("reports").createSignedUrl(x.f,300)).signedUrl;if(w)w.location=url;else location.href=url;return}
+else if(x.redo){mine.resub[x.redo]=rv[x.redo].t;W.forEach((w,i)=>{if(w[2]===x.redo)for(let j=0;j<5;j++)delete mine.done[i+"-"+j]});save()}
+else if(x.v){const row={uid:sel,project:x.p,status:x.v,note:notes[sel+x.p]??allRv[sel]?.[x.p]?.n??"",t:Date.now()};ok(await sb.from("reviews").upsert(row));(allRv[sel]??={})[x.p]={s:row.status,n:row.note,t:row.t};msg="Qaror saqlandi."}
+else if(t.id==="reg"){if(!reg.nick.trim()){msg="Nickname kiriting.";return draw()}mine.nick=reg.nick.trim();msg="";save()}
+else if(t.id==="boss"){if(teacher){panel=!panel;if(panel)await load()}else login=!login}
+else if(t.id==="in"){const r=await sb.auth.signInWithPassword({email:cred.mail.trim(),password:cred.pass});if(r.error){msg="Email yoki parol noto‘g‘ri.";return draw()}location.reload();return}
+else if(t.id==="out"){await sb.auth.signOut();location.reload();return}
+else if(t.id==="now"){const i=W.findIndex((w,i)=>!full(i));cur=i<0?36:i;panel=login=false;$("q").value=""}
+draw()}catch(err){fail(err)}});
+document.addEventListener("input",e=>{const d=e.target.dataset;if(d.r)reg[d.r]=e.target.value;else if(d.c)cred[d.c]=e.target.value;else if(d.n)notes[sel+d.n]=e.target.value;else if(e.target.id==="q")draw()});
+document.addEventListener("change",async e=>{const t=e.target;if(!ready)return;
+if(t.dataset.k)mine.done[t.dataset.k]=t.checked;
+else if(t.id==="start")mine.start=t.value;
+else if(t.dataset.up){const f=t.files[0];if(!f)return;msg="Fayl yuklanmoqda…";draw();
+try{const ext=f.name.split(".").pop().toLowerCase(),type={pdf:"application/pdf",txt:"text/plain",md:"text/markdown"}[ext];if(!type)throw new Error("faqat PDF, TXT yoki MD");const path=`${me}/${Date.now()}.${ext}`;ok(await sb.storage.from("reports").upload(path,new Blob([f],{type}),{contentType:type}));mine.files[t.dataset.up]={path,name:f.name};msg="Fayl yuklandi."}catch(err){msg="Fayl yuklanmadi: "+(err?.message||"xatolik");return draw()}}
+else return;
+if(mine.nick)save();draw()});
+(async()=>{try{
+if(!sb)throw new Error("internet aloqasini tekshiring");
+let session=ok(await sb.auth.getSession()).session;
+if(!session)session=ok(await sb.auth.signInAnonymously()).session;
+me=session.user.id;teacher=ok(await sb.rpc("is_teacher"));
+await load();ready=true;panel=teacher;msg="";draw()}catch(e){fail(e)}})();
 draw();
 </script>
 </body>
