@@ -32,13 +32,13 @@ a{color:var(--cy);font-weight:600}.d{display:block;color:var(--mute);font-size:.
 @media(max-width:700px){.wrap{grid-template-columns:1fr}main{padding:12px}}
 .btn{background:var(--bg);border:1px solid var(--cy);border-radius:8px;padding:8px 14px}.btn.no{border-color:#ffb454}.good{color:var(--acc)}.bad{color:#ffb454}.note{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;max-width:100%}input[type=file]{max-width:100%}
 .gate{max-width:420px;margin:24px auto}.gate .note{width:100%}.wrap.solo{grid-template-columns:1fr}[hidden]{display:none!important}
-</style>
+.roster{display:grid;gap:8px;margin:12px 0}.student{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;text-align:left;width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}.student[aria-current=true]{border-color:var(--acc);background:var(--hi)}.student small{display:block;color:var(--mute);overflow-wrap:anywhere}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:8px}.stats>div{background:var(--bg);padding:12px;border-radius:10px}.stats b{font-size:1.5rem;display:block;color:var(--acc)}.detail{margin-top:20px}.taskline{padding:6px 0;border-bottom:1px solid var(--line);font-size:.9rem}.taskline.done{color:var(--acc)}.taskline.missing{color:var(--mute)}.teacher-search{width:100%;margin-top:10px}details{margin:8px 0;padding:10px;border:1px solid var(--line);border-radius:8px}summary{cursor:pointer}#account{overflow-wrap:anywhere}.gate button{width:100%;margin-top:8px}</style>
 </head>
 <body>
 <main>
 <h1>School21 · Bioinformatika roadmap</h1><div class="helix" aria-hidden="true"></div><p id="msg" role="status"></p><div id="gate"></div><div id="app" hidden><div id="total"></div>
 <input id="q" type="search" placeholder="Mavzuni qidirish: SQL, BLAST, Pandas…" aria-label="Mavzuni qidirish">
-<div class="opts"><button id="now">Davom ettirish</button><button id="out" class="btn">Chiqish</button><label>Boshlash sanasi <input type="date" id="start" value="2026-10-28"></label><span>Yakuniy muddat: <b id="end"></b></span><span>Hamma haftani ko‘rish mumkin, vazifalar esa birin-ketin belgilanadi.</span></div>
+<div class="opts"><button id="now">Davom ettirish</button><button id="out" class="btn">Chiqish</button><span id="account"></span><button id="refresh" class="btn" hidden>Yangilash</button><label>Boshlash sanasi <input type="date" id="start" value="2026-10-28"></label><span>Yakuniy muddat: <b id="end"></b></span><span>Hamma haftani ko‘rish mumkin, vazifalar esa birin-ketin belgilanadi.</span></div>
 <div class="wrap"><nav id="nav"></nav><section id="view" aria-live="polite"></section></div>
 </div></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -46,7 +46,7 @@ a{color:var(--cy);font-weight:600}.d{display:block;color:var(--mute);font-size:.
 const P=[["Linux va Python",1,4],["Ma’lumot tahlili va ML",5,8],["Molekulyar biologiya",9,15],["Ketma-ketlik va filogeniya",16,22],["NGS va variantlar",23,26],["Pipeline qurish",27,29],["Genom tahlili va portfolio",30,37]];
 const L={bash:["W3Schools Bash","https://www.w3schools.com/bash/"],py:["W3Schools Python","https://www.w3schools.com/python/"],pd:["W3Schools Pandas","https://www.w3schools.com/python/pandas/"],sql:["W3Schools SQL","https://www.w3schools.com/sql/"],kg:["Kaggle Learn","https://www.kaggle.com/learn"],ro:["Rosalind","https://rosalind.info"],bl:["NCBI BLAST","https://blast.ncbi.nlm.nih.gov"],en:["Ensembl","https://www.ensembl.org"],card:["CARD","https://card.mcmaster.ca"],ebi:["EMBL-EBI","https://www.ebi.ac.uk/jdispatcher/"],up:["UniProt","https://www.uniprot.org"],gx:["Galaxy Training","https://training.galaxyproject.org"],sm:["Snakemake","https://snakemake.readthedocs.io"],cv:["ClinVar","https://www.ncbi.nlm.nih.gov/clinvar/"],git:["W3Schools Git","https://www.w3schools.com/git/"]};
 // sarlavha|sayt|loyiha|4 ta vazifa|qo‘shimcha
-const W=`Terminal asoslari|bash|DSB1|Terminal va Git: pwd, ls, cd, mkdir, cp, mv, rm; git clone, add, commit, push. Har bir loyiha shu buyruqlar bilan topshiriladi.|Qidirish va saralash: grep bilan qator topish, sort va uniq -c bilan takrorlarni sanash.|Pipe va sed: buyruqlarni | bilan ulash, > bilan faylga yozish, sed bilan matn almashtirish.|curl va jq: API’dan JSON yuklab olish, kerakli maydonlarni jq bilan ajratib CSV qilish.|Eng ko‘p uchragan 10 so‘zni topib, commit va push qiling
+const W=`Terminal asoslari|bash|DSB1|Terminal va Git: pwd, ls, cd, mkdir, cp, mv, rm; git clone, add, commit, push. Har bir loyiha shu buyruqlar bilan topshiriladi.|Qidirish va saralash: grep bilan qator topish, sort va uniq -c bilan takrorlarni sanash.|Pipe va sed: buyruqlarni &#124; bilan ulash, > bilan faylga yozish, sed bilan matn almashtirish.|curl va jq: API’dan JSON yuklab olish, kerakli maydonlarni jq bilan ajratib CSV qilish.|Eng ko‘p uchragan 10 so‘zni topib, commit va push qiling
 Python asoslari|py|DSB2|O‘zgaruvchi va shartlar: int, float, str, bool tiplari; if, elif, else va solishtirish amallari.|Sikllar: for, while, range, break, continue; satr va ro‘yxat bo‘ylab yurish.|list va dict: element qo‘shish, o‘chirish, saralash; kalit bo‘yicha qiymat olish va sanash.|Funksiya va fayllar: def, argument, return; with open bilan o‘qish va yozish, try va except.|DNK qatoridagi A, T, G, C ni sanang
 OOP|py|DSB3–DSB4|Klass va obyekt: class, __init__, self, atributlar; bitta klassdan bir nechta obyekt yaratish.|Metod va meros: klass ichidagi funksiyalar, super(), metodni qayta yozish, __str__.|pip va venv: virtual muhit yaratish, faollashtirish, kutubxona o‘rnatish va o‘chirish.|requirements.txt: pip freeze bilan ro‘yxat olish va yangi muhitda pip install -r qilish.|Klasslar bilan “Kutubxona” dasturi
 Samarali kod va jamoa|git|DSB5–DSB6|Comprehension va generator: list va dict comprehension, yield; xotirani tejash farqi.|Kod vaqtini o‘lchash: timeit va cProfile bilan ikki yechimni solishtirib, sekin joyni topish.|Git branch va merge: jamoada branch ochish, pull request va konfliktni hal qilish.|Jamoa ishi: vazifalarni bo‘lish, modullarga ajratish, bir-birining kodini tekshirish.|README yozing
@@ -87,7 +87,7 @@ const $=id=>document.getElementById(id),MONTHS=["yanvar","fevral","mart","aprel"
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const PR=[...new Set(W.map(w=>w[2]))];
 const sb=window.supabase?.createClient("https://xufcadjphxnqgqcdaoxz.supabase.co","sb_publishable_3uJfkDPQhcgf2SAemzvEMQ_DmkLfy8T");
-let role="st",reg={nick:"",pass:""},me,teacher=false,panel=false,login=false,ready=false,cur=0,sel=null,msg="Yuklanmoqda…",cred={mail:"",pass:""};
+let me, account, teacher=false, ready=false,cur=0,sel=null,msg="Yuklanmoqda…",studentQuery="";
 let mine={done:{},resub:{},files:{},start:"2026-10-28"},rv={},all={},allRv={},notes={},queue=Promise.resolve();
 const rejected=(d,r,pr)=>r[pr]?.s==="no"&&d.resub?.[pr]!==r[pr].t;
 const full=i=>!rejected(mine,rv,W[i][2])&&[0,1,2,3].every(j=>mine.done[i+"-"+j]);
@@ -97,7 +97,7 @@ const count=(d,r)=>W.reduce((t,w,i)=>t+(rejected(d,r,w[2])?0:[0,1,2,3].filter(j=
 const day=n=>{const d=new Date((mine.start||"2026-10-28")+"T12:00");d.setDate(d.getDate()+n);return d.getDate()+"-"+MONTHS[d.getMonth()]};
 const fail=e=>{msg="Xatolik: "+(e?.message||"noma’lum")+". Sahifani qayta oching.";draw()};
 const ok=r=>{if(r.error)throw r.error;return r.data};
-const save=()=>{const row={uid:me,nick:mine.nick,done:{...mine.done},resub:{...mine.resub},files:{...mine.files},start:mine.start||"2026-10-28"};queue=queue.then(async()=>ok(await sb.from("progress").upsert(row))).catch(fail)};
+const save=()=>{const row={uid:me,nick:mine.nick,done:{...mine.done},resub:{...mine.resub},files:{...mine.files},start:mine.start||"2026-10-28"};queue=queue.catch(()=>{}).then(async()=>{ok(await sb.from("progress").upsert(row));$("msg").textContent="Saqlandi."}).catch(fail);return queue};
 const fmt=t=>t.replace(/^([^:]+): /,"<b>$1</b><br>");
 const task=(i,j,text,when)=>`<label class="t"><input type="checkbox" data-k="${i}-${j}" ${mine.done[i+"-"+j]&&!rejected(mine,rv,W[i][2])?"checked":""} ${can(i,j)?"":"disabled"}><span>${fmt(text)}<span class="d">${when}</span></span></label>`;
 const link=f=>f?.path?`<button class="btn" data-f="${esc(f.path)}">📄 ${esc(f.name)}</button>`:"";
@@ -110,31 +110,34 @@ h+=`<p>${link(mine.files[pr])}</p>`;
 if(ready&&me&&!teacher)h+=`<label>Nima o‘qiganingizni yuklang (PDF, TXT yoki MD): <input type="file" accept=".pdf,.txt,.md" data-up="${pr}"></label>`;
 return h}
 function teacherView(){
-const ids=Object.keys(all);
-if(!ids.length)return "<p>Hali hech bir talaba ro‘yxatdan o‘tmagan.</p>";
-let h=`<div class="tabs">${ids.map(id=>`<button data-s="${esc(id)}" aria-current="${id===sel}">${esc(all[id].nick)}${ids.some(o=>o!==id&&all[o].nick===all[id].nick)?" #"+esc(id.slice(0,4)):""}: ${count(all[id],allRv[id]||{})}/148</button>`).join("")}</div>`;
-const d=all[sel],r=allRv[sel]||{};if(!d)return h+"<p>Talabani tanlang.</p>";
-h+=`<div class="count">Nickname: ${esc(d.nick)}<br>Boshlash sanasi: ${esc(d.start)}</div>`;
+const ids=Object.keys(all).sort((a,b)=>(all[a].name||all[a].nick||"").localeCompare(all[b].name||all[b].nick||""));
+const filtered=ids.filter(id=>[all[id].name,all[id].nick,all[id].mail].join(" ").toLowerCase().includes(studentQuery.toLowerCase()));
+const total=ids.reduce((n,id)=>n+count(all[id],allRv[id]||{}),0);
+const pending=ids.reduce((n,id)=>n+Object.keys(all[id].files||{}).filter(pr=>!allRv[id]?.[pr]||(allRv[id][pr].s==="no"&&all[id].resub?.[pr]===allRv[id][pr].t)).length,0);
+const fmtDate=v=>v?new Date(v).toLocaleString("uz-UZ",{dateStyle:"short",timeStyle:"short"}):"—";
+let h=`<h2>Ustoz paneli</h2><div class="stats"><div><b>${ids.length}</b>Talabalar</div><div><b>${ids.length?Math.round(total/(ids.length*148)*100):0}%</b>O‘rtacha natija</div><div><b>${pending}</b>Ko‘rib chiqilmagan hisobotlar</div></div><label>Talabalarni qidirish<input class="note teacher-search" id="studentSearch" placeholder="Ism, nickname yoki Gmail" value="${esc(studentQuery)}"></label><div class="roster">`;
+h+=filtered.map(id=>{const d=all[id],n=count(d,allRv[id]||{});return `<button class="student" data-s="${esc(id)}" aria-current="${id===sel}"><span><b>${esc(d.name||d.nick||"Talaba")}</b><small>${esc(d.mail||"Email kiritilmagan")}</small><progress max="148" value="${n}"></progress></span><span>${n}/148 · ${Math.round(n/148*100)}%</span></button>`}).join("")+(filtered.length?"":"<p>Talaba topilmadi.</p>")+"</div>";
+const d=all[sel],r=allRv[sel]||{};if(!d)return h+"<p>Batafsil natijalarni ko‘rish uchun talabani tanlang.</p>";
+h+=`<div class="detail"><h2>${esc(d.name||d.nick)}</h2><div class="count">Nickname: ${esc(d.nick)}<br>Gmail: ${esc(d.mail||"—")}<br>Boshlash sanasi: ${esc(d.start)}<br>Oxirgi faollik: ${esc(fmtDate(d.updated_at))}</div><p>Belgilangan vazifalar talaba bildirgan natijalar; hisobotni ustoz alohida tekshiradi.</p>`;
 for(const pr of PR){let n=0,m=0;W.forEach((w,i)=>{if(w[2]!==pr)return;m+=4;n+=[0,1,2,3].filter(j=>d.done?.[i+"-"+j]).length});
-if(!n&&!d.files?.[pr]&&!r[pr])continue;
 const state=rejected(d,r,pr)?"Rad etilgan":r[pr]?.s==="ok"?"Qabul qilingan":"Tekshirilmagan";
-h+=`<h3>${pr}: ${n}/${m} vazifa, ${state}</h3><p>${link(d.files?.[pr])||"Fayl yuklanmagan"}</p><input class="note" data-n="${pr}" placeholder="Izoh" value="${esc(notes[sel+pr]??r[pr]?.n??"")}"> <button class="btn" data-v="ok" data-p="${pr}">Qabul qilish</button> <button class="btn no" data-v="no" data-p="${pr}">Rad etish</button>`}
-return h}
+h+=`<details data-project="${esc(pr)}"><summary>${esc(pr)} · ${n}/${m} vazifa · ${state}</summary>`;
+W.forEach((w,i)=>{if(w[2]!==pr)return;h+=`<h3>${i+1}-hafta · ${esc(w[0])}</h3>`;for(let j=0;j<5;j++){const checked=!!d.done?.[i+"-"+j];h+=`<div class="taskline ${checked?"done":"missing"}">${checked?"✓":"○"} ${j+1}-kun: ${w[3+j]}${j===4?" (ixtiyoriy)":""}</div>`}});
+h+=`<p>${link(d.files?.[pr])||"Fayl yuklanmagan"}</p><input class="note" data-n="${pr}" placeholder="Izoh" maxlength="1000" value="${esc(notes[sel+pr]??r[pr]?.n??"")}"> <button class="btn" data-v="ok" data-p="${pr}">Qabul qilish</button> <button class="btn no" data-v="no" data-p="${pr}">Rad etish</button></details>`;}
+return h+"</div>"}
 function draw(){
 $("end").textContent=day(286);$("start").value=mine.start||"2026-10-28";
 $("msg").textContent=msg;$("app").hidden=!me||!ready;$("gate").innerHTML="";
 if(!ready)return;
-if(!me){const f=(o,k,type,ph)=>`<p><input class="note" type="${type}" data-${o}="${k}" placeholder="${ph}" value="${esc((o==="r"?reg:cred)[k])}"></p>`;
-$("gate").innerHTML=`<section class="gate"><div class="tabs"><button data-role="st" aria-current="${role==="st"}">Talaba</button><button data-role="tc" aria-current="${role==="tc"}">Ustoz</button></div>`+(role==="st"
-?`<h2>Talaba kirishi</h2><p>Har safar bitta Google hisobingiz bilan kiring.</p><button class="btn" id="google">Google bilan kirish</button>`
-:`<h2>Ustoz kirishi</h2>`+f("c","mail","email","Email")+f("c","pass","password","Parol")+`<button class="btn" id="in">Kirish</button>`)+`</section>`;return}
+if(!me){$("gate").innerHTML=`<section class="gate"><h2>Google orqali kirish</h2><p>Ustoz va talabalar o‘z Google hisobi bilan kiradi. Rol avtomatik aniqlanadi.</p><p>Ism, email va o‘quv natijalaringiz ro‘yxatga olinadi; ularni o‘zingiz va ustoz ko‘ra olasiz.</p><button class="btn" id="google">Google bilan kirish</button></section>`;return}
+$("account").textContent=(teacher?"Ustoz: ":"Talaba: ")+(account?.email||"");$("refresh").hidden=!teacher;
 for(const el of [$("q"),$("now"),$("total"),$("nav"),$("start").parentElement,$("end").parentElement])el.hidden=teacher;
 document.querySelector(".wrap").classList.toggle("solo",teacher);
 const tot=count(mine,rv);
 $("total").innerHTML=`<progress max="148" value="${tot}" aria-label="Umumiy natija"></progress><div>${tot} / 148 vazifa bajarildi</div>`;
 const w=W[cur],ph=P.findIndex(p=>cur+1>=p[1]&&cur+1<=p[2]),[,a,b]=P[ph];
 $("nav").innerHTML=P.map((p,i)=>`<button data-w="${p[1]-1}" aria-current="${i===ph}"><small>${p[1]}–${p[2]}-haftalar</small>${p[0]}</button>`).join("");
-if(teacher){$("view").innerHTML=teacherView();return}
+if(teacher){const opened=[...$("view").querySelectorAll("details[open]")].map(d=>d.dataset.project);$("view").innerHTML=teacherView();for(const d of $("view").querySelectorAll("details"))if(opened.includes(d.dataset.project))d.open=true;return}
 const q=$("q").value.trim().toLowerCase();
 if(q){const r=W.map((x,i)=>[x,i]).filter(([x])=>x.join(" ").toLowerCase().includes(q));
 $("view").innerHTML=r.length?r.map(([x,i])=>`<p><button class="btn" data-w="${i}">${i+1}-hafta: ${x[0]}</button></p>`).join(""):"<p>Bunday mavzu topilmadi. Boshqa so‘z yozib ko‘ring.</p>";return}
@@ -143,48 +146,41 @@ $("view").innerHTML=`<div class="tabs">${tabs}</div><div class="count">${open(cu
 async function load(){
 const q=teacher?[sb.from("progress").select("*"),sb.from("reviews").select("*")]:[sb.from("progress").select("*").eq("uid",me),sb.from("reviews").select("*").eq("uid",me)];
 const [p,r]=(await Promise.all(q)).map(ok);
-all={};allRv={};p.forEach(x=>{if(x.nick)all[x.uid]=x});r.forEach(x=>(allRv[x.uid]??={})[x.project]={s:x.status,n:x.note,t:x.t});
-const own=p.find(x=>x.uid===me);if(own)mine=own;rv=allRv[me]||{}}
-async function refresh(){if(!ready||!me||document.hidden||["INPUT","TEXTAREA"].includes(document.activeElement?.tagName))return;try{await queue;await load();draw()}catch(e){}}
+all={};allRv={};p.forEach(x=>{if(x.nick&&(!teacher||x.uid!==me))all[x.uid]=x});r.forEach(x=>(allRv[x.uid]??={})[x.project]={s:x.status,n:x.note,t:x.t});
+const own=p.find(x=>x.uid===me);if(own)mine={done:{},resub:{},files:{},start:"2026-10-28",...own};rv=allRv[me]||{}}
+async function refresh(){if(!ready||!me||document.hidden||!teacher&&["INPUT","TEXTAREA"].includes(document.activeElement?.tagName))return;try{await queue;await load();if(!teacher||!["INPUT","TEXTAREA","SUMMARY"].includes(document.activeElement?.tagName))draw()}catch(e){$("msg").textContent="Yangilash amalga oshmadi."}}
 setInterval(refresh,30000);
 document.addEventListener("visibilitychange",refresh);
-document.addEventListener("keydown",e=>{if(e.key==="Enter"&&!me&&e.target.tagName==="INPUT")document.getElementById(role==="st"?"google":"in").click()});
 document.addEventListener("click",async e=>{const t=e.target.closest("button");if(!t)return;const x=t.dataset;
 try{
-if(x.role){role=x.role;msg=""}
-else if(x.w){cur=+x.w;$("q").value=""}
+if(x.w){cur=+x.w;$("q").value=""}
 else if(x.s)sel=x.s;
 else if(x.f){const w=window.open("","_blank");const url=ok(await sb.storage.from("reports").createSignedUrl(x.f,300)).signedUrl;if(w)w.location=url;else location.href=url;return}
-else if(x.redo){mine.resub[x.redo]=rv[x.redo].t;W.forEach((w,i)=>{if(w[2]===x.redo)for(let j=0;j<5;j++)delete mine.done[i+"-"+j]});save()}
-else if(x.v){const row={uid:sel,project:x.p,status:x.v,note:notes[sel+x.p]??allRv[sel]?.[x.p]?.n??"",t:Date.now()};ok(await sb.from("reviews").upsert(row));(allRv[sel]??={})[x.p]={s:row.status,n:row.note,t:row.t};msg="Qaror saqlandi."}
-else if(t.id==="signin"||t.id==="signup"){const nick=reg.nick.trim().toLowerCase(),password=reg.pass;
-if(!/^[a-z0-9_.-]{3,30}$/.test(nick)||password.length<6){msg="Nickname: 3–30 ta lotin harfi yoki raqam. Parol: kamida 6 belgi.";return draw()}
-const cr={email:"bobodostovafarangiza+"+nick+"@gmail.com",password};
-const r=t.id==="signin"?await sb.auth.signInWithPassword(cr):await sb.auth.signUp(cr);
-if(r.error||!r.data.session){const m=r.error?.message||"";msg=/already registered/i.test(m)?"Bu nickname band. O‘zingizniki bo‘lsa, “Kirish”ni bosing.":/Invalid login/i.test(m)?"Nickname yoki parol noto‘g‘ri.":m?"Xatolik: "+m:"Ustoz Supabase’da “Confirm email”ni o‘chirishi kerak.";return draw()}
-if(t.id==="signup")ok(await sb.from("progress").upsert({uid:r.data.user.id,nick}));
-location.reload();return}
-else if(t.id==="google"){ok(await sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname}}));return}
-else if(t.id==="in"){const r=await sb.auth.signInWithPassword({email:cred.mail.trim(),password:cred.pass});if(r.error){msg="Email yoki parol noto‘g‘ri.";return draw()}location.reload();return}
+else if(x.redo){if(teacher||!rejected(mine,rv,x.redo))return;mine.resub[x.redo]=rv[x.redo].t;W.forEach((w,i)=>{if(w[2]===x.redo)for(let j=0;j<5;j++)delete mine.done[i+"-"+j]});save()}
+else if(x.v){if(!teacher||!sel)return;const row={uid:sel,project:x.p,status:x.v,note:notes[sel+x.p]??allRv[sel]?.[x.p]?.n??"",t:Date.now()};ok(await sb.from("reviews").upsert(row));(allRv[sel]??={})[x.p]={s:row.status,n:row.note,t:row.t};msg="Qaror saqlandi."}
+else if(t.id==="google"){t.disabled=true;ok(await sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname,queryParams:{prompt:"select_account"}}}));return}
+else if(t.id==="refresh"){await load();msg="Ro‘yxat yangilandi."}
 else if(t.id==="out"){await sb.auth.signOut();location.reload();return}
 else if(t.id==="now"){const i=W.findIndex((w,i)=>!full(i));cur=i<0?36:i;$("q").value=""}
 draw()}catch(err){fail(err)}});
-document.addEventListener("input",e=>{const d=e.target.dataset;if(d.r)reg[d.r]=e.target.value;else if(d.c)cred[d.c]=e.target.value;else if(d.n)notes[sel+d.n]=e.target.value;else if(e.target.id==="q")draw()});
-document.addEventListener("change",async e=>{const t=e.target;if(!ready)return;
-if(t.dataset.k)mine.done[t.dataset.k]=t.checked;
+document.addEventListener("input",e=>{const d=e.target.dataset;if(e.target.id==="studentSearch"){studentQuery=e.target.value;const pos=e.target.selectionStart;draw();const input=$("studentSearch");input.focus();input.setSelectionRange(pos,pos)}else if(d.n)notes[sel+d.n]=e.target.value;else if(e.target.id==="q")draw()});
+document.addEventListener("change",async e=>{const t=e.target;if(!ready||teacher||!me)return;
+if(t.dataset.k){const [i,j]=t.dataset.k.split("-").map(Number);if(!can(i,j))return draw();mine.done[t.dataset.k]=t.checked;}
 else if(t.id==="start")mine.start=t.value;
 else if(t.dataset.up){const f=t.files[0];if(!f)return;msg="Fayl yuklanmoqda…";draw();
-try{const ext=f.name.split(".").pop().toLowerCase(),type={pdf:"application/pdf",txt:"text/plain",md:"text/markdown"}[ext];if(!type)throw new Error("faqat PDF, TXT yoki MD");const path=`${me}/${Date.now()}.${ext}`;ok(await sb.storage.from("reports").upload(path,new Blob([f],{type}),{contentType:type}));mine.files[t.dataset.up]={path,name:f.name};msg="Fayl yuklandi."}catch(err){msg="Fayl yuklanmadi: "+(err?.message||"xatolik");return draw()}}
+try{const ext=f.name.split(".").pop().toLowerCase(),type={pdf:"application/pdf",txt:"text/plain",md:"text/markdown"}[ext];if(!type)throw new Error("faqat PDF, TXT yoki MD");if(f.size>5*1024*1024)throw new Error("Fayl 5 MB dan katta bo‘lmasligi kerak");const path=`${me}/${Date.now()}.${ext}`;ok(await sb.storage.from("reports").upload(path,new Blob([f],{type}),{contentType:type}));mine.files[t.dataset.up]={path,name:f.name};msg="Fayl yuklandi."}catch(err){msg="Fayl yuklanmadi: "+(err?.message||"xatolik");return draw()}}
 else return;
 if(mine.nick)save();draw()});
 (async()=>{try{
 if(!sb)throw new Error("internet aloqasini tekshiring");
 let session=ok(await sb.auth.getSession()).session;
-if(session?.user.is_anonymous){await sb.auth.signOut();session=null}
+if(session){const u=ok(await sb.auth.getUser()).user;if(u.is_anonymous||!u.identities?.some(i=>i.provider==="google")){await sb.auth.signOut();session=null}else account=u}
 if(!session){ready=true;msg="";return draw()}
-me=session.user.id;teacher=ok(await sb.rpc("is_teacher"));
-await load();if(!teacher&&!mine.nick){mine.nick=(session.user.user_metadata?.full_name||session.user.email.split("@")[0]).slice(0,60);save()}ready=true;panel=teacher;msg="";draw()}catch(e){fail(e)}})();
+me=account.id;teacher=ok(await sb.rpc("is_teacher"))===true;
+if(!teacher){ok(await sb.rpc("register_roadmap_student"))}
+await load();ready=true;msg="";draw()}catch(e){if(!me){ready=true;}fail(e)}})();
 draw();
 </script>
 </body>
 </html>
+
